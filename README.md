@@ -136,7 +136,7 @@ Compaction must preserve all values that remain visible to readers and
 must not expose partially written output files.
 
 ## Core components
-
+``` text
   +---------------------+-----------------------------------------------------------------------+
 | Component           | Responsibility                                                        |
 +=====================+=======================================================================+
@@ -162,7 +162,7 @@ must not expose partially written output files.
 +---------------------+-----------------------------------------------------------------------+
 | Recovery manager    | Reconstructs a consistent state during startup                        |
 +---------------------+-----------------------------------------------------------------------+
-
+```
 
 ## Initial API
 
