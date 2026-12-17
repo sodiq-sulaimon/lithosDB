@@ -215,6 +215,7 @@ successful and what `Close()` guarantees.
 
 ## Technology stack
 
+``` text
 +------------------+--------------------------------------------------+
 | Technology       | Purpose                                          |
 +==================+==================================================+
@@ -238,7 +239,7 @@ successful and what `Close()` guarantees.
 +------------------+--------------------------------------------------+
 | GitHub Actions   | Automated builds and tests                       |
 +------------------+--------------------------------------------------+
-
+```
 
 
 ## Benchmark plan
@@ -247,6 +248,7 @@ Performance claims will be based on reproducible measurements.The machine, CPU, 
 build mode, database configuration, dataset size, key/value sizes, and
 workload distribution will be recorded.
 
+``` text
 +------------------+------------------------------------------------------------+
 | Experiment       | Measurements                                               |
 +==================+============================================================+
@@ -266,7 +268,7 @@ workload distribution will be recorded.
 +------------------+------------------------------------------------------------+
 | Storage overhead | Live data size versus total disk usage                     |
 +------------------+------------------------------------------------------------+
-
+```
 
 ## References
 
