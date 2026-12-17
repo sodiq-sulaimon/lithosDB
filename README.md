@@ -9,14 +9,9 @@ It uses a Log-Structured Merge Tree (LSM-tree) architecture to support
 efficient writes, point lookups, crash recovery, and background
 compaction.
 
-> **Project status:** Planned\
-> **Initial scope:** Single-node, embedded key-value store\
-> **Target implementation:** C++20 on Linux\
-> **Initial development timeline:** 6 weeks
-
 ------------------------------------------------------------------------
 
-## 1. Problem statement
+## Problem statement
 
 Applications need to store data reliably and retrieve it efficiently,
 often while handling many concurrent operations. A simple append-only
@@ -40,7 +35,7 @@ The project is intended to demonstrate storage-engine design and systems
 engineering trade-offs. It is not intended to be a production-ready
 replacement for an established database.
 
-## 2. Goals
+## Goals
 
 ### Primary goals
 
@@ -69,7 +64,7 @@ include:
 These may be considered as future extensions after the core engine is
 correct and benchmarked.
 
-## 3. High-level architecture
+## High-level architecture
 
 ``` text
                     Application
@@ -112,9 +107,9 @@ correct and benchmarked.
 8.  Publish the completed SSTable through durable metadata before
     reclaiming files or logs that are no longer needed.
 
-The initial implementation should use synchronous WAL persistence
-(`fsync` or an appropriately justified `fdatasync`) before acknowledging
-a durable write. Group commit can be added later as a performance
+The initial implementation will use synchronous WAL persistence
+(`fsync`) before acknowledging
+a durable write. Group commit may be added later as a performance
 optimization.
 
 ### Read path
@@ -140,7 +135,7 @@ obsolete records when it is safe to do so.
 Compaction must preserve all values that remain visible to readers and
 must not expose partially written output files.
 
-## 4. Core components
+## Core components
 
   -----------------------------------------------------------------------
   Component                           Responsibility
@@ -178,10 +173,9 @@ must not expose partially written output files.
                                       during startup
   -----------------------------------------------------------------------
 
-## 5. Initial API
+## Initial API
 
-The public interface should remain small and independent of internal
-storage details.
+The public interface will be as follows:
 
 ``` cpp
 namespace lithosdb {
@@ -196,14 +190,14 @@ public:
     Status Close();
 };
 
-} // namespace lithosdb
+}
 ```
 
 The exact `Status`, `Result`, `Options`, and `WriteBatch` types will be
-defined during implementation. Errors should be returned explicitly;
-storage failures must not be silently ignored.
+defined during implementation. Errors is returned explicitly;
+storage failures will not be silently ignored.
 
-## 6. Correctness invariants
+## Correctness invariants
 
 Correctness takes priority over benchmark performance.
 
@@ -225,107 +219,10 @@ Correctness takes priority over benchmark performance.
 -   **Recovery:** Startup recovery must handle incomplete trailing WAL
     records and interrupted background operations safely.
 
-The implementation must define precisely when a write is considered
+The implementation will define precisely when a write is considered
 successful and what `Close()` guarantees.
 
-## 7. Six-week implementation roadmap
-
-### Week 1 --- Foundation and WAL
-
-**Objective:** Establish the build, testing, serialization, and recovery
-foundation.
-
--   Create the CMake project using C++20.
--   Integrate GoogleTest.
--   Define `Status`, `Result`, and configuration types.
--   Implement binary record encoding and decoding.
--   Implement append-only WAL writes.
--   Add record checksums and record framing.
--   Implement WAL replay.
--   Test incomplete and corrupted trailing records.
--   Define and test the initial durability contract.
-
-**Deliverable:** A small program that appends records, restarts, and
-reconstructs the valid state from the WAL.
-
-### Week 2 --- Memtable and SSTables
-
-**Objective:** Build the core LSM-tree data structures.
-
--   Implement the Memtable using `std::map` initially.
--   Add sequence numbers and tombstones.
--   Define an SSTable file format.
--   Write sorted records into immutable SSTables.
--   Add an SSTable index.
--   Implement Memtable freezing and flushing.
--   Test persistence and lookups across restarts.
-
-**Deliverable:** A persistent key-value engine that flushes Memtables
-into SSTables and can read the data after restart.
-
-### Week 3 --- Read optimization
-
-**Objective:** Reduce the cost of reading data from disk.
-
--   Implement Bloom filters for SSTables.
--   Implement a block cache with a clear eviction policy.
--   Search the active and immutable Memtables and SSTables in the
-    correct order.
--   Resolve multiple versions using sequence numbers.
--   Implement tombstone visibility.
--   Benchmark point lookups with and without Bloom filters and caching.
-
-**Deliverable:** Correct point lookups across multiple SSTables with
-measured read-path optimizations.
-
-### Week 4 --- Concurrency
-
-**Objective:** Support safe concurrent access.
-
--   Start with a simple, well-defined synchronization model.
--   Protect Memtable operations and database metadata.
--   Introduce immutable Memtables for background flushing.
--   Allow readers to access stable data while flushes run.
--   Publish completed SSTables safely.
--   Add multithreaded stress tests.
--   Run ThreadSanitizer and AddressSanitizer.
-
-**Deliverable:** A concurrent implementation that passes stress tests
-and sanitizer runs.
-
-### Week 5 --- Compaction and recovery hardening
-
-**Objective:** Manage accumulated SSTables and recover safely from
-interrupted work.
-
--   Implement basic Level-0 to Level-1 compaction.
--   Merge sorted SSTables.
--   Resolve obsolete versions and tombstones safely.
--   Introduce a manifest or equivalent durable metadata mechanism.
--   Define safe file-publication and obsolete-file deletion ordering.
--   Test crashes during flush and compaction.
--   Verify recovery against expected database states.
-
-**Deliverable:** A storage engine that compacts SSTables and recovers
-from tested interruption scenarios.
-
-### Week 6 --- Benchmarking and optimization
-
-**Objective:** Produce reproducible performance evidence.
-
--   Build repeatable read, write, and mixed-workload benchmarks.
--   Measure throughput and p50, p95, and p99 latency.
--   Measure performance across different thread counts.
--   Track memory use and on-disk space.
--   Estimate write amplification and read amplification.
--   Profile CPU and lock contention with Linux tools such as `perf`.
--   Identify and fix at least one measured bottleneck.
--   Document hardware, workload, configuration, and methodology.
-
-**Deliverable:** A tested, benchmarked, documented C++ storage engine
-with reproducible results.
-
-## 8. Technology stack
+## Technology stack
 
   Technology         Purpose
   ------------------ --------------------------------------------------
@@ -340,55 +237,11 @@ with reproducible results.
   Docker             Reproducible development and testing environment
   GitHub Actions     Automated builds and tests
 
-## 9. Proposed repository structure
+## Benchmark plan
 
-``` text
-lithosdb/
-├── CMakeLists.txt
-├── README.md
-├── include/
-│   └── lithosdb/
-│       ├── db.h
-│       ├── options.h
-│       ├── status.h
-│       └── write_batch.h
-├── src/
-│   ├── db.cpp
-│   ├── wal.cpp
-│   ├── memtable.cpp
-│   ├── sstable.cpp
-│   ├── bloom_filter.cpp
-│   ├── block_cache.cpp
-│   ├── compaction.cpp
-│   ├── manifest.cpp
-│   └── recovery.cpp
-├── tests/
-│   ├── wal_test.cpp
-│   ├── recovery_test.cpp
-│   ├── sstable_test.cpp
-│   ├── compaction_test.cpp
-│   └── concurrency_test.cpp
-├── benchmarks/
-│   ├── write_bench.cpp
-│   ├── read_bench.cpp
-│   └── mixed_bench.cpp
-└── docs/
-    ├── architecture.md
-    ├── storage_format.md
-    ├── durability.md
-    └── benchmarks.md
-```
-
-This is a proposed structure; files should be introduced as their
-components are implemented rather than creating empty files for every
-future feature.
-
-## 10. Benchmark plan
-
-Performance claims must be based on reproducible measurements. Record
-the machine, CPU, memory, storage device, operating system, compiler,
+Performance claims will be based on reproducible measurements.The machine, CPU, memory, storage device, operating system, compiler,
 build mode, database configuration, dataset size, key/value sizes, and
-workload distribution.
+workload distribution will be recorded.
 
   -----------------------------------------------------------------------
   Experiment                          Measurements
@@ -417,19 +270,8 @@ workload distribution.
                                       usage
   -----------------------------------------------------------------------
 
-Useful experiments:
 
-1.  Compare `std::map` with a skip-list Memtable, if time permits.
-2.  Compare Bloom-filter-enabled and Bloom-filter-disabled lookups.
-3.  Compare per-write WAL synchronization with group commit.
-4.  Measure the impact of lock contention as thread count increases.
-5.  Compare LithosDB with an established engine such as RocksDB only
-    under clearly documented, comparable configurations.
-
-Do not assume LithosDB will outperform mature storage engines. The goal
-is to understand the results and explain the trade-offs.
-
-## 11. Learning references
+## References
 
 -   *Designing Data-Intensive Applications* --- Martin Kleppmann.
 -   *Database Internals* --- Alex Petrov.
@@ -439,25 +281,8 @@ is to understand the results and explain the trade-offs.
 Use these references to understand design choices; implement LithosDB
 independently and document where its simplified design differs.
 
-## 12. Definition of done
 
-The initial project is complete when:
-
--   The documented API supports `Put`, `Get`, and `Delete`.
--   Data is persisted through the WAL and SSTables.
--   Recovery reconstructs the expected state after tested crashes.
--   Memtable flush and basic compaction work correctly.
--   Sequence numbers and tombstones preserve update and deletion
-    semantics.
--   Concurrent workloads pass stress tests and sanitizer checks.
--   Benchmarks are reproducible and include latency distributions.
--   The README and design documents explain architecture, guarantees,
-    limitations, and measured results.
-
-## 13. Future extensions
-
-Only after the initial version is stable, consider:
-
+## Future extensions
 -   Group commit and configurable WAL durability policies.
 -   Write batching.
 -   Skip-list Memtable.
