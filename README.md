@@ -277,9 +277,6 @@ workload distribution will be recorded.
 -   [RocksDB source code](https://github.com/facebook/rocksdb).
 -   [LevelDB source code](https://github.com/google/leveldb).
 
-Use these references to understand design choices; implement LithosDB
-independently and document where its simplified design differs.
-
 
 ## Future extensions
 -   Group commit and configurable WAL durability policies.
