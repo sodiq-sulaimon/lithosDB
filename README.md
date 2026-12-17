@@ -137,41 +137,32 @@ must not expose partially written output files.
 
 ## Core components
 
-  -----------------------------------------------------------------------
-  Component                           Responsibility
-  ----------------------------------- -----------------------------------
-  DB API                              Public interface for opening,
-                                      closing, reading, writing, and
-                                      deleting
+  +---------------------+-----------------------------------------------------------------------+
+| Component           | Responsibility                                                        |
++=====================+=======================================================================+
+| DB API              | Public interface for opening, closing, reading, writing, and deleting |
++---------------------+-----------------------------------------------------------------------+
+| WAL                 | Append-only operation log used for recovery                           |
++---------------------+-----------------------------------------------------------------------+
+| Memtable            | In-memory ordered representation of recent writes                     |
++---------------------+-----------------------------------------------------------------------+
+| SSTable             | Immutable, sorted on-disk table                                       |
++---------------------+-----------------------------------------------------------------------+
+| SSTable index       | Helps locate data blocks                                              |
++---------------------+-----------------------------------------------------------------------+
+| Bloom filter        | Tests whether a key may exist in an SSTable                           |
++---------------------+-----------------------------------------------------------------------+
+| Block cache         | Caches frequently accessed disk blocks                                |
++---------------------+-----------------------------------------------------------------------+
+| Flush manager       | Converts immutable Memtables into SSTables                            |
++---------------------+-----------------------------------------------------------------------+
+| Compaction          | Merges SSTables and removes obsolete versions                         |
++---------------------+-----------------------------------------------------------------------+
+| Manifest / metadata | Tracks the set of live files and database state                       |
++---------------------+-----------------------------------------------------------------------+
+| Recovery manager    | Reconstructs a consistent state during startup                        |
++---------------------+-----------------------------------------------------------------------+
 
-  WAL                                 Append-only operation log used for
-                                      recovery
-
-  Memtable                            In-memory ordered representation of
-                                      recent writes
-
-  SSTable                             Immutable, sorted on-disk table
-
-  SSTable index                       Helps locate data blocks
-
-  Bloom filter                        Tests whether a key may exist in an
-                                      SSTable
-
-  Block cache                         Caches frequently accessed disk
-                                      blocks
-
-  Flush manager                       Converts immutable Memtables into
-                                      SSTables
-
-  Compaction                          Merges SSTables and removes
-                                      obsolete versions
-
-  Manifest / metadata                 Tracks the set of live files and
-                                      database state
-
-  Recovery manager                    Reconstructs a consistent state
-                                      during startup
-  -----------------------------------------------------------------------
 
 ## Initial API
 
@@ -224,18 +215,31 @@ successful and what `Close()` guarantees.
 
 ## Technology stack
 
-  Technology         Purpose
-  ------------------ --------------------------------------------------
-  C++20              Core implementation
-  CMake              Build configuration
-  Linux / POSIX      File I/O and operating-system interfaces
-  GoogleTest         Unit and integration tests
-  Google Benchmark   Microbenchmarks
-  AddressSanitizer   Memory error detection
-  ThreadSanitizer    Data-race detection
-  `perf`             CPU profiling
-  Docker             Reproducible development and testing environment
-  GitHub Actions     Automated builds and tests
++------------------+--------------------------------------------------+
+| Technology       | Purpose                                          |
++==================+==================================================+
+| C++20            | Core implementation                              |
++------------------+--------------------------------------------------+
+| CMake            | Build configuration                              |
++------------------+--------------------------------------------------+
+| Linux / POSIX    | File I/O and operating-system interfaces         |
++------------------+--------------------------------------------------+
+| GoogleTest       | Unit and integration tests                       |
++------------------+--------------------------------------------------+
+| Google Benchmark | Microbenchmarks                                  |
++------------------+--------------------------------------------------+
+| AddressSanitizer | Memory error detection                           |
++------------------+--------------------------------------------------+
+| ThreadSanitizer  | Data-race detection                              |
++------------------+--------------------------------------------------+
+| `perf`           | CPU profiling                                    |
++------------------+--------------------------------------------------+
+| Docker           | Reproducible development and testing environment |
++------------------+--------------------------------------------------+
+| GitHub Actions   | Automated builds and tests                       |
++------------------+--------------------------------------------------+
+
+
 
 ## Benchmark plan
 
@@ -243,32 +247,25 @@ Performance claims will be based on reproducible measurements.The machine, CPU, 
 build mode, database configuration, dataset size, key/value sizes, and
 workload distribution will be recorded.
 
-  -----------------------------------------------------------------------
-  Experiment                          Measurements
-  ----------------------------------- -----------------------------------
-  Write workload                      Writes/second, throughput, write
-                                      latency
-
-  Read workload                       Reads/second, throughput, read
-                                      latency
-
-  Mixed workload                      Throughput and latency under a
-                                      documented read/write ratio
-
-  Thread scaling                      Throughput and p99 latency at 1, 2,
-                                      4, and 8 threads
-
-  Bloom filters                       False-positive rate and disk reads
-                                      avoided
-
-  Block cache                         Hit rate and read latency
-
-  Compaction                          Bytes read/written, duration, and
-                                      write amplification
-
-  Storage overhead                    Live data size versus total disk
-                                      usage
-  -----------------------------------------------------------------------
++------------------+------------------------------------------------------------+
+| Experiment       | Measurements                                               |
++==================+============================================================+
+| Write workload   | Writes/second, throughput, write latency                   |
++------------------+------------------------------------------------------------+
+| Read workload    | Reads/second, throughput, read latency                     |
++------------------+------------------------------------------------------------+
+| Mixed workload   | Throughput and latency under a documented read/write ratio |
++------------------+------------------------------------------------------------+
+| Thread scaling   | Throughput and p99 latency at 1, 2, 4, and 8 threads       |
++------------------+------------------------------------------------------------+
+| Bloom filters    | False-positive rate and disk reads avoided                 |
++------------------+------------------------------------------------------------+
+| Block cache      | Hit rate and read latency                                  |
++------------------+------------------------------------------------------------+
+| Compaction       | Bytes read/written, duration, and write amplification      |
++------------------+------------------------------------------------------------+
+| Storage overhead | Live data size versus total disk usage                     |
++------------------+------------------------------------------------------------+
 
 
 ## References
