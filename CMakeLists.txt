@@ -19,7 +19,7 @@ add_library(lithosdb STATIC
 
 target_include_directories(lithosdb
     PUBLIC
-        ${CMAKE_CURRENT_SOURCE_DIR]/include
+        ${CMAKE_CURRENT_SOURCE_DI}/include
 )
 
 target_compile_options(lithosdb
@@ -69,4 +69,3 @@ if(LITHOSDB_BUILD_BENCHMARKS)
             benchmark::benchmark_main
     )
 endif()
-
