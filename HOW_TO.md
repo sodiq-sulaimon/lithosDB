@@ -1,4 +1,4 @@
-How to Run Cmake:
+## How to Run Cmake:
 
 From the root of your `LithosDB/` repository:
 
@@ -21,7 +21,7 @@ cmake --preset tsan && cmake --build build/tsan -j
 ctest --test-dir build/tsan --output-on-failure
 ```
 
-## Configure, Build, and Run Tests
+## Configure, Build, and Run AddressSanitizer (Asan) Tests
 
 From the root of your `LithosDB/` repository:
 
@@ -42,9 +42,7 @@ If you want to run a single test binary directly with ASan:
 ./build/asan/lithosdb_tests --gtest_filter=WalTest.*
 ```
 
----
-
-## Useful Runtime Options (`ASAN_OPTIONS`)
+### Useful Runtime Options (`ASAN_OPTIONS`)
 
 ASan behavior can be tuned at runtime without recompiling by setting environment variables before running your tests:
 
@@ -59,9 +57,8 @@ ctest --test-dir build/asan --output-on-failure
 * **`check_initialization_order=1`**: Catches static initialization-order bugs across `.cpp` files.
 * **`print_stacktrace=1`**: Forces UBSan to dump a full stack trace, not just a one-line warning.
 
----
 
-## Sanity-Check That ASan Is Actually Working
+### Sanity-Check That ASan Is Actually Working
 
 Before trusting a green test run, temporarily confirm ASan catches an intentional bug in a scratch test:
 
@@ -75,4 +72,24 @@ TEST(SanitizerCheck, CatchesHeapOverflow) {
 
 When you run `ctest --test-dir build/asan --output-on-failure`, you should see an explicit **`ERROR: AddressSanitizer: heap-buffer-overflow`** report pointing to the exact line. *Will remove the scratch test once verified*.
 
----
+
+## How to Run ThreadSanitize (TSan)
+From the root of your LithosDB/ repository:
+```bash
+# 1. Configure the TSan build tree (uses build/tsan)
+cmake --preset tsan
+
+# 2. Compile in parallel
+cmake --build build/tsan -j
+
+# 3. Run the test suite under TSan
+ctest --test-dir build/tsan --output-on-failure
+```
+
+To fail immediately on the first data race and get full stack traces (recommended for CI and stress tests):
+```bash
+TSAN_OPTIONS="halt_on_error=1:second_deadlock_stack=1" \
+ctest --test-dir build/tsan --output-on-failure
+```
+• halt_on_error=1: Stops on the first detected race instead of logging warnings and returning exit code 0.
+• second_deadlock_stack=1: Prints both threads' stack traces when a lock-order inversion is detected.
