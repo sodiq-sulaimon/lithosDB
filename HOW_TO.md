@@ -21,7 +21,7 @@ cmake --preset tsan && cmake --build build/tsan -j
 ctest --test-dir build/tsan --output-on-failure
 ```
 
-## Configure, Build, and Run AddressSanitizer (Asan) Tests
+## How to Run AddressSanitizer (Asan) Tests
 
 From the root of your `LithosDB/` repository:
 
@@ -91,5 +91,5 @@ To fail immediately on the first data race and get full stack traces (recommende
 TSAN_OPTIONS="halt_on_error=1:second_deadlock_stack=1" \
 ctest --test-dir build/tsan --output-on-failure
 ```
-• halt_on_error=1: Stops on the first detected race instead of logging warnings and returning exit code 0.
-• second_deadlock_stack=1: Prints both threads' stack traces when a lock-order inversion is detected.
+- halt_on_error=1: Stops on the first detected race instead of logging warnings and returning exit code 0.
+- second_deadlock_stack=1: Prints both threads' stack traces when a lock-order inversion is detected.
