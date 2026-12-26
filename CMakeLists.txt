@@ -19,7 +19,7 @@ add_library(lithosdb STATIC
 
 target_include_directories(lithosdb
     PUBLIC
-        ${CMAKE_CURRENT_SOURCE_DI}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
 target_compile_options(lithosdb
@@ -29,7 +29,7 @@ target_compile_options(lithosdb
 
 include(FetchContent)
 
-if(LITHOSDB_BUILD_TESTS)
+if(LITHOS_BUILD_TESTS)
     FetchContent_Declare(
         googletest
         URL https://github.com/google/googletest/archive/refs/tags/v1.15.2.zip
