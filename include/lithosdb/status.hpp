@@ -24,6 +24,9 @@ namespace lithosdb {
     static Status NotFound(std::string msg = "") {
         return Status(StatusCode::kNotFound, std::move(msg));
     }
+    static Status Corruption(std::string msg = "") {
+        return Status(StatusCode::kCorruption, std::move(msg));
+    }
     static Status IOError(std::string msg = "") {
         return Status(StatusCode::kIoError, std::move(msg));
     }

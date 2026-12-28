@@ -11,10 +11,10 @@
 recovery foundation.
 
 -   Create the CMake project using C++20 and configure AddressSanitizer /
-    ThreadSanitizer build presets.
--   Integrate GoogleTest and Google Benchmark.
+    ThreadSanitizer build presets. ✅
+-   Integrate GoogleTest and Google Benchmark. ✅
 -   Define `Status`, `Result`, `Options`, `WriteOptions`, and
-    `ReadOptions`.
+    `ReadOptions`. ✅
 -   Implement binary record encoding and decoding with length and CRC32
     checksums.
 -   Implement append-only WAL framing (`[length | CRC32 | record_type |
