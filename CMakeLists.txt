@@ -15,6 +15,7 @@ option(LITHOSDB_BUILD_BENCHMARKS "Build benchmarks" ON)
 add_library(lithosdb STATIC
     src/status.cpp
     src/wal.cpp
+    src/coding.cpp
 )
 
 target_include_directories(lithosdb
