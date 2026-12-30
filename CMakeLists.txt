@@ -42,6 +42,7 @@ if(LITHOS_BUILD_TESTS)
 
     add_executable(lithosdb_tests
         tests/wal_test.cpp
+        tests/coding_test.cpp
     )
     target_link_libraries(lithosdb_tests
         PRIVATE

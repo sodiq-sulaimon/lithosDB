@@ -30,8 +30,8 @@ namespace lithosdb {
         const auto* b = reinterpret_cast<const unsigned char*>(ptr); // ensures every byte stays in 0..255
         return (static_cast<std::uint32_t>(b[0])) | 
                (static_cast<std::uint32_t>(b[1]) << 8) |
-               (static_cast<std::uint32_t>(b[1]) << 16) |
-               (static_cast<std::uint32_t>(b[1]) << 24);
+               (static_cast<std::uint32_t>(b[2]) << 16) |
+               (static_cast<std::uint32_t>(b[3]) << 24);
     }
 
     inline std::uint64_t DecodeFixed64(const char* ptr) {
@@ -61,8 +61,7 @@ namespace lithosdb {
         input->remove_prefix(8);
         return true;
     }
-
-    inline bool GetLengthPrefixSlice(std::string_view* input, std::string_view* result) {
+    inline bool GetLengthPrefixedSlice(std::string_view* input, std::string_view* result) {
         std::uint32_t len = 0;
         if (!GetFixed32(input, &len)) {
             return false;
