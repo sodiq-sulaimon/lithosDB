@@ -16,7 +16,7 @@ recovery foundation.
 -   Define `Status`, `Result`, `Options`, `WriteOptions`, and
     `ReadOptions`. ✅
 -   Implement binary record encoding and decoding with length and CRC32
-    checksums.
+    checksums.✅
 -   Implement append-only WAL framing (`[length | CRC32 | record_type |
     seq | payload]`) and batch markers for atomic `WriteBatch` commits.
 -   Implement WAL replay that discards incomplete or CRC-failing
