@@ -48,7 +48,7 @@ private:
 // Stops cleanly at a truncated tail, corrupt length header, or CRC failure,
 // discarding any uncommitted batch buffered at the end of the file.
 
-Status ReplayWal(const std::path& path, 
+Status ReplayWal(const std::string& path, 
                  const Options& options,
                  std::vector<WalRecord>* out_records);
 
