@@ -27,7 +27,7 @@ namespace lithosdb {
     static Status Corruption(std::string msg = "") {
         return Status(StatusCode::kCorruption, std::move(msg));
     }
-    static Status IOError(std::string msg = "") {
+    static Status IoError(std::string msg = "") {
         return Status(StatusCode::kIoError, std::move(msg));
     }
     static Status InvalidArgument(std::string msg = "") {
